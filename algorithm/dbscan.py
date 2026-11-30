@@ -2,6 +2,10 @@ import numpy as np
 
 class DBSCAN:
     def __init__(self, eps=0.5, min_samples=5):
+        if not np.isfinite(eps) or eps <=0:
+            raise ValueError("eps mus be a positive finite number")
+        if not isinstance(min_samples,int) or isinstance(min_samples,bool) or min_samples <1:
+            raise ValueError("min_samples must be a positive integer")
         self.eps=eps
         self.min_samples=min_samples
         self.labels_=None
@@ -15,6 +19,19 @@ class DBSCAN:
         return np.where(distances <= self.eps)[0]
 
     def fit(self,X):
+        try:
+            X=np.asanyarray(X,dtype=float)
+        except (ValueError,TypeError):
+            raise ValueError("X must contain numerical value")
+        if X.ndim != 2:
+            raise ValueError("X must be a 2D array")
+        if X.shape[0] == 0:
+            raise ValueError("X cannot be empty")
+        if X.shape[1] == 0:
+            raise ValueError("X must contain at least one feature")
+        if not np.all(np.isfinite(X)):
+            raise ValueError("X cannot contain NaN or infinity")
+        
         n=len(X)
         labels=np.full(n,-2)
 
