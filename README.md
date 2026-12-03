@@ -1,49 +1,32 @@
 # DBSCAN from Scratch
 
-A small educational implementation of **DBSCAN (Density-Based Spatial Clustering of Applications with Noise)** written in Python. The clustering algorithm is implemented manually with NumPy; it does not use scikit-learn, pandas, or SciPy.
+An educational implementation of **DBSCAN (Density-Based Spatial Clustering of Applications with Noise)**. The clustering algorithm is implemented manually with NumPy and does not use scikit-learn, pandas, or SciPy.
 
 ## Features
 
-- DBSCAN with configurable `eps` and `min_samples` parameters.
+- Configurable `eps` and `min_samples` parameters.
 - Euclidean distance for neighborhood queries.
-- `fit()` and `fit_predict()` methods, with fitted labels available as `labels_`.
-- Noise points labeled `-1`; cluster IDs start at `0`.
-- Input and parameter validation, including checks for empty arrays and non-finite values.
-- Unit tests built with Python's standard-library `unittest` module.
+- `fit()` and `fit_predict()` methods; fitted labels are available as `labels_`.
+- Noise is labeled `-1`; cluster IDs start at `0`.
+- Input validation and unit tests using Python's standard-library `unittest`.
+- A `main.py` experiment that runs DBSCAN for several `eps` values, prints a comparison, and displays a 3D plot for each run.
 
-## Requirements
+## Requirements and setup
 
 - Python 3.9 or newer
 - NumPy
-- Matplotlib (listed as a project dependency for visualization work)
+- Matplotlib
 
-The DBSCAN implementation itself uses NumPy. CSV loading, file paths, timing, and tests can be handled with Python's standard library. The project does not require scikit-learn, pandas, or SciPy.
-
-## Setup
-
-From the project root, create and activate a virtual environment:
+Create a virtual environment from the project root and install the dependencies:
 
 ```bash
 python -m venv .venv
-```
-
-On macOS or Linux:
-
-```bash
-source .venv/bin/activate
-```
-
-On Windows PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Install the listed dependencies:
-
-```bash
+source .venv/bin/activate          # macOS/Linux
+# On Windows PowerShell, use: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
+
+NumPy is used by DBSCAN and the data preprocessing. Matplotlib is used for the 3D plots. CSV loading, file paths, argument parsing, and tests use the Python standard library. No scikit-learn, pandas, or SciPy dependency is needed.
 
 ## Project structure
 
@@ -51,26 +34,66 @@ python -m pip install -r requirements.txt
 .
 ├── algorithm/
 │   ├── __init__.py
-│   └── dbscan.py          # DBSCAN implementation
+│   └── dbscan.py            # DBSCAN implementation
+├── data/
+│   ├── __init__.py
+│   ├── data_loader.py       # loads the CSV with NumPy
+│   └── raw_data/
+│       └── test_data.csv    # Wholesale Customers dataset
+├── preprocessing/
+│   ├── __init__.py
+│   └── scaler.py            # log1p and NumPy standardization
 ├── tests/
 │   ├── __init__.py
-│   └── test_dbscan.py     # unit tests
-├── main.py                # runnable example using a small in-memory dataset
+│   └── test_dbscan.py
+├── main.py                  # eps experiments and 3D visualization
 ├── requirements.txt
 └── README.md
 ```
 
-## Run the example
+## Run the experiment
 
-Run the demonstration from the project root:
+From the project root:
 
 ```bash
 python main.py
 ```
 
-The current example clusters a small, hard-coded two-dimensional dataset and prints each point's label, the number of clusters, and the number of noise points. Its `eps` and `min_samples` values are starting points for that example only.
+By default, the script loads and preprocesses the dataset, runs DBSCAN with `min_samples=5` for `eps` values `0.8`, `1.0`, `1.2`, and `1.5`, and prints the number of clusters and noise points for each run. It then opens a Matplotlib window with one 3D scatter plot per `eps` value.
 
-You can also use the class in your own Python code:
+Clustering uses all six standardized spending features. The 3D plots show only the first three features, so they are a projection for visual inspection; they do not change the clustering calculation. Noise points are shown with gray `x` markers, and each cluster receives a separate color.
+
+Choose your own `eps` values and `min_samples`:
+
+```bash
+python main.py --eps 0.6 0.8 1.0 1.2 --min-samples 5
+```
+
+To print the comparison without opening the plots:
+
+```bash
+python main.py --no-plot
+```
+
+`eps` depends on the data representation and its scale. The included values are starting points for this preprocessing, not guaranteed optimal settings. Compare cluster and noise counts and inspect the plots when choosing parameters.
+
+## Preprocessing and dataset
+
+The included CSV is the **Wholesale Customers** dataset from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/292/wholesale%2Bcustomers). It has 440 records, with six numeric annual-spending features: `Fresh`, `Milk`, `Grocery`, `Frozen`, `Detergents_Paper`, and `Delicassen`.
+
+The loader selects those six spending columns and skips `Channel` and `Region`. These are categorical codes, so their numeric encodings should not be treated as Euclidean measurements. The preprocessing applies `numpy.log1p` to the spending values and then standardizes each feature with its mean and standard deviation. This reduces skew and puts the six features on a comparable scale before clustering.
+
+To replace the CSV, download the dataset from the UCI page and save it as `data/raw_data/test_data.csv`, preserving its header and column order.
+
+## Run the tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests cover cluster and noise behavior, border points, returned labels, invalid parameters, and invalid input arrays.
+
+## Use DBSCAN directly
 
 ```python
 import numpy as np
@@ -91,40 +114,3 @@ print(labels)
 ```
 
 Each label corresponds to one row of `X`. A label of `-1` means the point was classified as noise.
-
-## Run the tests
-
-From the project root:
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-The test suite covers cluster and noise behavior, border points, returned labels, invalid parameters, and invalid input arrays.
-
-## Trying the algorithm with a real dataset
-
-A suitable dataset for experimentation is **Wholesale Customers** from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/292/wholesale%2Bcustomers). It contains 440 customer records and six numeric annual-spending features: `Fresh`, `Milk`, `Grocery`, `Frozen`, `Detergents_Paper`, and `Delicassen`. The CSV is available from the dataset page under **Download**. Save it as:
-
-```text
-data/raw/wholesale_customers.csv
-```
-
-The repository currently contains the in-memory example in `main.py`; a CSV loader and dataset-specific run flow are not yet included. To use this dataset, load the six spending columns and pass the resulting numeric matrix to `DBSCAN`. Exclude `Channel` and `Region`: they are categorical codes, so Euclidean distance between their numeric encodings would not represent a meaningful distance.
-
-### Preprocessing suggestion
-
-The spending columns have very different ranges and are skewed. A useful experiment is:
-
-1. Apply `numpy.log1p` to the six non-negative spending columns.
-2. Standardize each transformed feature with NumPy, using its mean and standard deviation.
-3. Run DBSCAN on the resulting matrix and inspect the cluster and noise labels.
-
-Preprocessing changes the scale and geometry of the data, so DBSCAN parameters must be selected for the exact representation being used.
-
-## Choosing `eps` and `min_samples`
-
-- `eps` is the maximum distance for two points to be neighbors.
-- `min_samples` is the minimum number of points in an `eps`-neighborhood for a point to be a core point. The point itself is included in its neighborhood by this implementation.
-
-There is no universal `eps`: it depends on feature units, preprocessing, and the dataset. Values shown in the examples are only starting points. Try several parameter values and inspect how the number of clusters and noise points changes.
