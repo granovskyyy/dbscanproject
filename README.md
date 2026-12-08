@@ -23,7 +23,7 @@ Create a virtual environment from the project root and install the dependencies:
 python -m venv .venv
 source .venv/bin/activate          # macOS/Linux
 # On Windows PowerShell, use: .venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r materials/requirements.txt
 ```
 
 NumPy is used by DBSCAN and the data preprocessing. Matplotlib is used for the 3D plots. CSV loading, file paths, argument parsing, and tests use the Python standard library. No scikit-learn, pandas, or SciPy dependency is needed.
@@ -43,13 +43,18 @@ NumPy is used by DBSCAN and the data preprocessing. Matplotlib is used for the 3
 ├── preprocessing/
 │   ├── __init__.py
 │   └── scaler.py            # log1p and NumPy standardization
+├── materials/
+│   ├── DBSCAN_project_presentation_AGH.pdf
+│   └── requirements.txt     # project dependencies
 ├── tests/
 │   ├── __init__.py
+│   ├── comparesklearn.py    # compares labels against scikit-learn
 │   └── test_dbscan.py
 ├── main.py                  # eps experiments and 3D visualization
-├── requirements.txt
 └── README.md
 ```
+
+The project presentation is available as [`materials/DBSCAN_project_presentation_AGH.pdf`](materials/DBSCAN_project_presentation_AGH.pdf).
 
 ## Run the experiment
 
@@ -92,6 +97,17 @@ python -m unittest discover -s tests -v
 ```
 
 The tests cover cluster and noise behavior, border points, returned labels, invalid parameters, and invalid input arrays.
+
+## Compare with scikit-learn
+
+`tests/comparesklearn.py` runs the same preprocessed data through this implementation and scikit-learn's DBSCAN for several `eps` values. It prints each implementation's cluster and noise counts, along with the Adjusted Rand Index (ARI) between their labels.
+
+The comparison script requires scikit-learn, which is intentionally not included in `materials/requirements.txt` because the DBSCAN implementation does not depend on it. Install it separately if you want to run the comparison:
+
+```bash
+python -m pip install scikit-learn
+python -m tests.comparesklearn
+```
 
 ## Use DBSCAN directly
 
